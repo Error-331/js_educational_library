@@ -1,12 +1,10 @@
-'use strict';
-
 // external imports
 
 // internal imports
-import { isArray, isNumber, isString } from './../misc/logic_utils.js';
+import { isNumber, isString, isBoolean, isArray, isNullOrEmpty } from './logic_utils';
 
 // implementation
-const toSingleValue = (value) => {
+const toSingleValue = (value: unknown | unknown[]): unknown => {
     if (isArray(value)) {
         return value[0];
     }
@@ -54,17 +52,22 @@ const toArray = (value) => {
     return value;
 };
 
-const toBoolean = (value) => {
-    value = toSingleValue(value);
+const toBoolean = (value: unknown): boolean => {
+    if (isNullOrEmpty(value)) {
+        return false;
+    }
+
+    let preparedValue = toSingleValue(value);
 
     if (isNumber(value)) {
-        value = value !== 0;
-        return value;
-    } else if (isString(value)) {
-        value = value.toLowerCase();
-        return value !== 'false';
+        return preparedValue !== 0;
+    } else if (isString(preparedValue)) {
+        preparedValue = preparedValue.toLowerCase();
+        return preparedValue !== 'false';
+    } else if (isBoolean(preparedValue)) {
+        return preparedValue;
     } else {
-        return value;
+        return true;
     }
 };
 
