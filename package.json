@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
 
     "./ai/*": "./src/ai/*.ts",
+    "./algorithms/*": "./src/algorithms/*.ts",
     "./binary/*": "./src/binary/*.ts",
 
     "./database/*": "./src/database/*.ts",
