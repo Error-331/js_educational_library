@@ -16,7 +16,7 @@ import { FIREBASE_DEFAULT_ADMIN_APP_NAME } from '../../constants/registers/fireb
 import SimpleTextEncryptorFactory from '../../security/crypto/factories/simple_text_encryptor_factory';
 
 import { readJSONFileSync } from '../../utils/file/server_file_utils';
-import { isNil, isString, isObject } from '../../utils/misc/logic_utils';
+import { isNil, isString, isObject, isNullOrEmpty } from '../../utils/misc/logic_utils';
 
 // implementation
 /**
@@ -218,6 +218,19 @@ class FirebaseAdminRegistry {
         if (isNil(firebaseApp)) {
             admin.initializeApp(this.prepareAppOptions(), this.appName !== FIREBASE_DEFAULT_ADMIN_APP_NAME ? this.appName : undefined);
         }
+    }
+
+    public getNamedDatabase(dbName: string) {
+        if (!isString(dbName)) {
+            throw new RangeError('Database name must be of type string - cannot return Firestore reference');
+        }
+
+        if (isNullOrEmpty(dbName)) {
+            throw new RangeError('Database name is not specified - cannot return Firestore reference');
+        }
+
+        this.init();
+        return getFirestore(dbName);
     }
 
     /**
