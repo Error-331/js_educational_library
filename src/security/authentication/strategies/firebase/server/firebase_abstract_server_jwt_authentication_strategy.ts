@@ -82,20 +82,19 @@ abstract class FirebaseAbstractServerJWTAuthenticationStrategy<UserData extends 
         await this.cookieStore.setJWTResponseCookie(sessionCookie, cookieOptions);
     }
 
-    protected async transformAndThrowFirebaseAuthError(error: unknown): Promise<void> {
+    protected async transformAndThrowFirebaseAuthError(error: unknown): Promise<never> {
         if (!isAuthError(error)) {
             throw error;
         }
 
-        const [checkResult] = await switchByFunctionList<string, void>([
+        await switchByFunctionList<string, never>([
             [AuthClientErrorCode.EMAIL_ALREADY_EXISTS.code, async () => {
                 return createCustomZodIssueAndThrowValidationError([ 'email' ], undefined, AuthClientErrorCode.EMAIL_ALREADY_EXISTS.message);
             }]
         ], async (code: string) => error.hasCode(code));
 
-        if(checkResult === false) {
-            throw error;
-        }
+        // A matching handler throws a validation error. Preserve all other errors.
+        throw error;
     }
 
     protected async extractJWTValue(authHeader?: string): Promise<string | null> {
