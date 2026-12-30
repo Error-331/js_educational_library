@@ -222,7 +222,7 @@ class FacebookAPIAppResumableFileUploadFacade extends FacebookAPIServerAbstractF
         const fbUploadResponse = await this.initFileUpload(userAccessToken, fileName, isArray(fileMIMEType) ? fileMIMEType[0] ?? MIME_TYPE_BIN : fileMIMEType, fileSize);
         const readStream = this.prepareReadStreamFromFile(pathToFile, fileUploadOptions);
 
-        return this.startFileUploadStream(userAccessToken, fbUploadResponse.id, readStream);
+        return this.startFileUploadStream(userAccessToken, fbUploadResponse.id, readStream, fileSize);
     }
 }
 
