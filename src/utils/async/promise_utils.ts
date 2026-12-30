@@ -116,6 +116,28 @@ function promiseRetry<ResponseType>(
     });
 }
 
+
+async function awaitLongRunningOperation<ResponseType>(
+    userFunc: (...userFuncArgs: unknown[]) => Promise<ResponseType>,
+    userCheckFunc: (userFuncResult: ResponseType) => Promise<boolean>,
+    ...userFuncArgs: unknown[]
+) {
+    let shouldContinueChecking = true;
+
+    do {
+        const data = await userFunc(...userFuncArgs);
+        const result = userCheckFunc(data);
+
+        if (!isNil(result)) {
+            shouldContinueChecking = false;
+            return result;
+        }
+
+        await asyncDelay(5000)
+    } while(shouldContinueChecking)
+}
+
+
 // exports
 export {
     promiseRetry,

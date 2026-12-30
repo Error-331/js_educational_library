@@ -14,7 +14,6 @@ import HTTPError from '../../../../errors/http_error';
 import { isNil, isNullOrEmpty, isString, isArray } from '../../../../utils/misc/logic_utils';
 import { findMIMETypeByPathToFile } from '../../../../utils/file/server_file_utils';
 
-
 // implementation
 
 // https://developers.google.com/workspace/drive/api/guides/about-files
@@ -68,7 +67,7 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         }
     }
 
-    public async checkFileExistsInFolder(fileName: string, parentFolderId = 'root', requestParameters?: object) {
+    public async checkFileExistsInFolder(fileName: string, parentFolderId = 'root', requestParameters?: object): Promise<null | string[]> {
         if (isNullOrEmpty(fileName)) {
             throw new RangeError('Cannot check whether user file exists in folder (GCP Drive) - file name is not specified');
         }
@@ -97,7 +96,6 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         }
 
         const driveClient = await this.loadDriveClient();
-
         const fileMetadata = {
             name: folderName,
             mimeType: 'application/vnd.google-apps.folder',
@@ -115,9 +113,7 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         return file.data.id;
     }
 
-    public async uploadFileToFolder(parameters: GCPDriveUploadFileParameters, requestParameters?: object) {
-        const driveClient = await this.loadDriveClient();
-
+    public async uploadFileToFolder(parameters: GCPDriveUploadFileParameters, requestParameters?: object): Promise<string> {
         if (isNullOrEmpty(parameters.fileName)) {
             throw new RangeError('Cannot upload file to folder (GCP Drive) - file name is not specified');
         }
@@ -126,6 +122,7 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
             throw new RangeError('Cannot upload file to folder (GCP Drive) - file path is not specified');
         }
 
+        const driveClient = await this.loadDriveClient();
         const { status, statusText, data } = await driveClient.files.create({
                 requestBody: {
                     name: parameters.fileName,
@@ -153,13 +150,24 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         }
     }
 
+    public async downloadFileByName(fileId: string, requestParameters?: object) {
+        if (isNullOrEmpty(fileId)) {
+            throw new RangeError('Cannot download file (GCP Drive) - files id is not specified');
+        }
+
+        const driveClient = await this.loadDriveClient();
+
+        return driveClient.files.download({
+            fileId,
+        }, requestParameters);
+    }
+
     public async deleteFiles(filesIDs: string[], requestParameters?: object) {
         if (isNullOrEmpty(filesIDs)) {
             throw new RangeError('Cannot delete files (GCP Drive) - files IDs list is empty');
         }
 
         const driveClient = await this.loadDriveClient();
-
         const deletePromises = filesIDs.map(fileId => {
             return driveClient.files.delete({
                 fileId
@@ -179,7 +187,7 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         }
     }
 
-    public async replaceFile(parameters: GCPDiveReplaceFileParameters, requestParameters?: object) {
+    public async replaceFile(parameters: GCPDiveReplaceFileParameters, requestParameters?: object): Promise<string> {
         let parentFolderId: string;
 
         if (isNullOrEmpty(parameters.fileName)) {
@@ -193,6 +201,7 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
         if (!isNil(parameters?.parentFolderId)) {
             parentFolderId = parameters.parentFolderId
         } else if (!isNil(parameters?.parentFolderName)) {
+            // TODO: make it possible to work with any folder
             const folderId = await this.checkMyFolderExistsByNameInRoot(parameters.parentFolderName, requestParameters);
 
             if (isNil(folderId)) {
@@ -210,11 +219,30 @@ abstract class GCPAbstractDriveFacade<OptionsType extends GCPDriveBaseFacadeOpti
             await this.deleteFiles(existingFileIds, requestParameters);
         }
 
-        await this.uploadFileToFolder({
+        return this.uploadFileToFolder({
             fileName: parameters.fileName,
             filePath: parameters.filePath,
             parentsFoldersIDs: [parentFolderId]
         }, requestParameters);
+    }
+
+    public async makeFilePublicById(fileId: string, requestParameters?: object): Promise<string> {
+        if (isNullOrEmpty(fileId)) {
+            throw new RangeError('Cannot make file publicly available (GCP Drive) - file name is not specified');
+        }
+
+        const driveClient = await this.loadDriveClient();
+        // 200 OK { id: 'anyoneWithLink' }
+        const { status, statusText, data } = await driveClient.permissions.create({
+            requestBody: {
+                role: 'reader',
+                type: 'anyone',
+            },
+            fileId,
+            fields: 'id',
+        }, requestParameters);
+        console.log('---', status,  statusText, data);
+        return 'test';
     }
 }
 

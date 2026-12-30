@@ -12,25 +12,10 @@ const config: Config = {
         './tests/.jest/reset_npm_modules_mocks.ts',
     ],
 
-    testPathIgnorePatterns: [
-        './tests/algorithms/',
-        './tests/data_structures/',
-        './tests/errors/',
-        './tests/state_machines/',
-        './tests/utils/async',
-        './tests/utils/hashing',
-        './tests/utils/misc',
-        './tests/utils/physics',
-        './tests/utils/primitives',
-        './tests/utils/testing',
-        './tests/utils/validators',
-        './tests/validators/',
-        './tests/net/',
-       // './tests/registers/firebase'
-    ],
+    testPathIgnorePatterns: [],
 
     roots: [
-        './tests/'
+        './tests/utils/vendor'
     ]
 };
 

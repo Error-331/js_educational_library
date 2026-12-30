@@ -26,6 +26,14 @@ enum CivitAIImagesQueryPeriodParameters {
     Day = 'Day',
 }
 
+enum CivitAIImagesBrowsingLevels {
+    PG = 1,   // Safe for work
+    PG13 = 2, // Revealing clothing, light gore
+    R = 4,    // Partial nudity, adult themes
+    X = 8,    // Graphic nudity
+    XXX = 16, // Extreme/explicit
+}
+
 type CivitAIImagesQueryParameters = {
     limit?: number;
     page?: number;
@@ -104,6 +112,12 @@ type CivitAIAPIImagesResponse = {
     }
 }
 
+type CivitAITraverseAllImagesOptions = {
+    callDelay?: number;
+    ignore503?: boolean;
+    callback: (items: CivitAIImageEntity[]) => void;
+}
+
 // exports
 export type {
     CivitAIImagesQueryParameters,
@@ -113,10 +127,13 @@ export type {
     CivitAIImageEntity,
 
     CivitAIAPIImagesResponse,
+
+    CivitAITraverseAllImagesOptions,
 }
 
 export {
     CivitAIImagesQueryTypeParameters,
     CivitAIImagesQuerySortParameters,
     CivitAIImagesQueryPeriodParameters,
+    CivitAIImagesBrowsingLevels,
 }

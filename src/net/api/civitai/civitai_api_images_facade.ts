@@ -2,12 +2,19 @@
 
 // internal imports
 import type { CivitAIAPIErrorResponse } from '../../../declarations/vendor/civitai/civitai_base_server_declarations';
-import type { CivitAIImagesQueryParameters, CivitAIAPIImagesResponse } from '../../../declarations/vendor/civitai/civitai_images_api_declarations';
+import type {
+    CivitAIImagesQueryParameters,
+    CivitAIAPIImagesResponse,
+    CivitAITraverseAllImagesOptions
+} from '../../../declarations/vendor/civitai/civitai_images_api_declarations';
 
 import AxiosRequestFacade from '../../http/request/axios/axios_server_request_facade';
 import CivitAIAPIServerAbstractFacade from "./civitai_api_server_abstract_facade";
 
-import { HTTP_DEFAULT_AUTHORIZATION_HEADER_NAME } from '../../../constants/net/http/request_constants';
+import {
+    HTTP_DEFAULT_AUTHORIZATION_HEADER_NAME,
+    HTTP_REQUEST_TIMEOUT_PADDING, HTTP_REQUEST_TRY_ATTEMPT_DELAY
+} from '../../../constants/net/http/request_constants';
 
 import {
     CIVITAI_API_BASE_URL, CIVITAI_API_IMAGES_ENDPOINT,
@@ -16,7 +23,9 @@ import {
 
 import { combineMultipleURLPaths } from '../../../utils/net/uri_utils';
 import { isObjectOfType } from '../../../utils/primitives/object_utils';
-import { isNil, isArray } from '../../../utils/misc/logic_utils';
+import { asyncDelay } from '../../../utils/async/timeout_utils';
+import { isNil, isArray, isNullOrEmpty } from '../../../utils/misc/logic_utils';
+import { isHTTPError } from '../../../utils/misc/error_utils';
 
 // implementation
 class CivitAIAPIImagesFacade extends CivitAIAPIServerAbstractFacade {
@@ -71,7 +80,56 @@ class CivitAIAPIImagesFacade extends CivitAIAPIServerAbstractFacade {
                 throw new Error('Cannot retrieve images (CivitAI) - wrong response');
             }
         }
+    }
 
+    public async traverseAllImages(queryParameters?: CivitAIImagesQueryParameters, options?: CivitAITraverseAllImagesOptions) {
+        const {
+            callDelay = 0,
+            ignore503 = false,
+            callback = () => {},
+        } = options
+
+        let nextCursor;
+        let isFirst = true;
+
+        do {
+            const newQueryParameters = isFirst ? queryParameters : Object.assign({}, queryParameters, { cursor: nextCursor })
+            isFirst = false;
+
+            let response;
+            let progressingDelay = 0;
+            try {
+                response = await this.retrieveImagesList(newQueryParameters);
+            } catch(error: unknown) {
+                if (isHTTPError(error)) {
+                    if (error.httpCode === 503 && ignore503) {
+                        console.log('503....');
+                        await asyncDelay(120000 + HTTP_REQUEST_TIMEOUT_PADDING);
+                        continue;
+                    } else if (error.httpCode === 429 || error.httpCode === 500) {
+                        console.log('429....');
+                        await asyncDelay(progressingDelay + 120000 + HTTP_REQUEST_TIMEOUT_PADDING);
+                        progressingDelay += progressingDelay + 120000 + HTTP_REQUEST_TRY_ATTEMPT_DELAY;
+                        continue;
+                    } else {
+                        throw error;
+                    }
+                } else {
+                    throw error;
+                }
+            }
+
+            if (isNil(response?.metadata) || isNil(response?.items)) {
+                console.log('strange response:', response);
+            }
+
+            nextCursor = response?.metadata?.nextCursor;
+            console.log('Cursor:', nextCursor)
+            callback(response?.items);
+
+            progressingDelay = 0;
+            await asyncDelay(callDelay + HTTP_REQUEST_TIMEOUT_PADDING);
+        } while (isFirst || !isNullOrEmpty(nextCursor))
     }
 }
 

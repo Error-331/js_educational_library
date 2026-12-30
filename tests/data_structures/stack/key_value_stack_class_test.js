@@ -10,7 +10,7 @@ import {
     checkRegularStackEmpty,
     checkRegularStackNotEmpty,
     checkRegularStackItems
-} from './../../../src/utils/testing/data_structures/regular_stack_class_test_utils.js';
+} from '../../../src/utils/testing/data_structures/stack/regular_stack_class_test_utils.js';
 
 // implementation
 test('KeyValueStackClass tests...', async (t) => {
