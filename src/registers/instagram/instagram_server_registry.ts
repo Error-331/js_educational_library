@@ -43,7 +43,7 @@ class InstagramServerRegistry {
 
     public static loadInstagramServerOptions(path?: string): InstagramServerOptions | undefined {
         if (!isNil(path)) {
-            return readJSONFileSync(path);
+            return readJSONFileSync<InstagramServerOptions>(path);
         }
 
         if (!isNil(process.env.JSEL_INSTAGRAM_SERVER_OPTIONS_JSON)) {

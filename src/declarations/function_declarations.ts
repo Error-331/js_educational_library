@@ -41,7 +41,7 @@ type CurriedFunction<FunctionType extends GenericFunctionType> = <
     >
     : ReturnType<FunctionType>;
 
-type LastElementOfUnknownArgsFunctionsList<FunctionListType extends GenericUnknownArgsFunctionType[]> = FunctionListType extends [...infer L, infer R] ? R : never;
+type LastElementOfUnknownArgsFunctionsList<FunctionListType extends GenericUnknownArgsFunctionType[]> = FunctionListType extends [...unknown[], infer R] ? R : never;
 type ListOfUnknownArgsFunctionsWithLastReturnType<ReturnType> = [...GenericUnknownArgsFunctionType[], ParametrisedReturnUnknownFunctionType<ReturnType>];
 
 // exports

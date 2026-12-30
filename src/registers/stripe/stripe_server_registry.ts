@@ -46,7 +46,7 @@ class StripeServerRegistry {
 
     public static loadStripeServerOptions(path?: string): StripeServerOptions | undefined {
         if (!isNil(path)) {
-            return readJSONFileSync(path);
+            return readJSONFileSync<StripeServerOptions>(path);
         }
 
         if (!isNil(process.env.JSEL_STRIPE_SERVER_OPTIONS_JSON)) {
@@ -75,7 +75,11 @@ class StripeServerRegistry {
 
     get stripeInstance(): stripe {
         if (isNil(this._stripInstance)) {
-            this._stripInstance = stripe(this._options.secretKey);
+            if (!this._options) {
+                throw new TypeError("Cannot read properties of undefined (reading 'secretKey')");
+            }
+
+            this._stripInstance = new stripe(this._options.secretKey);
         }
 
         return this._stripInstance;

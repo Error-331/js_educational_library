@@ -43,7 +43,7 @@ class FacebookServerRegistry {
 
     public static loadFacebookServerOptions(path?: string): FacebookServerOptions | undefined {
         if (!isNil(path)) {
-            return readJSONFileSync(path);
+            return readJSONFileSync<FacebookServerOptions>(path);
         }
 
         if (!isNil(process.env.JSEL_FACEBOOK_SERVER_OPTIONS_JSON)) {

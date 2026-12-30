@@ -25,12 +25,12 @@ function isTikTokOpenAPIErrorResponse(response: unknown): boolean {
     }
 }
 
-function throwTikTokOAuthAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): void {
+function throwTikTokOAuthAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): never {
     const message = isTikTokOAuthAPIErrorResponse(response) ? `${prefix}${response.error} - ${response.error_description} (${response.log_id})` : `${prefix}${postfix}`;
     throw new HTTPError(message, statusCode);
 }
 
-function throwTikTokOpenAPIErrorResponse(prefix: string, postfix: string, response: unknown, statusCode: number): void {
+function throwTikTokOpenAPIErrorResponse(prefix: string, postfix: string, response: unknown, statusCode: number): never {
     const message = (isTikTokOpenAPIResponse(response) && isTikTokOpenAPIErrorResponse(response)) ? `${prefix}${response.error.code} - ${response.error.message} (${response.error.log_id})` : `${prefix}${postfix}`;
     throw new HTTPError(message, statusCode, true);
 }

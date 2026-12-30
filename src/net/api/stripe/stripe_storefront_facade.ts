@@ -26,8 +26,7 @@ class StripeStorefrontFacade extends StripeServerAbstractFacade {
         const productsFeatures = await productsFacade.loadAllProductsFeatures(activeProducts.map(activeProduct => activeProduct.id));
         const pricingTable: StripeStoreFrontPricingTableProduct[] = [];
 
-        for (let activeProductIndex = 0; activeProductIndex < activeProducts.length; activeProductIndex++) {
-            const activeProduct = activeProducts[activeProductIndex];
+        for (const [activeProductIndex, activeProduct] of activeProducts.entries()) {
 
             const productData = pick<Stripe.Product, 'id' | 'name' | 'description'>(activeProduct, ['id', 'name', 'description']);
             const activePrice = activePrices.find((price) => price.product === activeProduct.id);

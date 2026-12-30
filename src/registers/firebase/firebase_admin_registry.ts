@@ -34,7 +34,7 @@ class FirebaseAdminRegistry {
     private constructor() {}
 
     private static convertServiceKeyToCredential(serviceAccountKey: string | ServiceAccount): ServiceAccount | WrappedCredential {
-        if (isObject(serviceAccountKey) && Object.keys(serviceAccountKey).length === 1 && !isNil(serviceAccountKey?.projectId)) {
+        if (isObject(serviceAccountKey) && Object.keys(serviceAccountKey).length === 1 && 'projectId' in serviceAccountKey && !isNil(serviceAccountKey.projectId)) {
             return serviceAccountKey;
         } else {
             return { credential: admin.credential.cert(serviceAccountKey) };
@@ -214,7 +214,7 @@ class FirebaseAdminRegistry {
             throw new RangeError('Application name is not specified - cannot proceed');
         }
 
-        const firebaseApp = getApps().find(firebaseApp => firebaseApp.name === this.appName);
+        const firebaseApp = getApps().find((firebaseApp: { name: string }) => firebaseApp.name === this.appName);
         if (isNil(firebaseApp)) {
             admin.initializeApp(this.prepareAppOptions(), this.appName !== FIREBASE_DEFAULT_ADMIN_APP_NAME ? this.appName : undefined);
         }

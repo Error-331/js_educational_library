@@ -10,7 +10,7 @@ import {
     ListOfUnknownArgsFunctionsWithLastReturnType,
 } from '../../declarations/function_declarations';
 
-import { isNil } from './logic_utils';
+import { isFunction, isNil } from './logic_utils';
 import { extractPropValueByPath, setPropValueByPath } from '../primitives/object_utils';
 
 // implementation
@@ -51,85 +51,71 @@ const curry =
         return curriedFunc;
 }
 
-/**
- * Function that returns a new function which if will be called with nil parameter will instead return "default" value which was provided by the argument.
- *
- * @template FunctionType
- *
- * @param {unknown} defaultValue - default parameter
- *
- * @returns {CurriedFunction<FunctionType>} curried function which takes one argument which will be returned if this argument is not nil and "defaultValue" if vice versa
- *
- */
-const defaultTo = <FunctionType extends GenericFunctionType>(defaultValue: unknown) => curry<FunctionType>((defaultValue, testValue) => isNil(testValue) ? defaultValue : testValue)(defaultValue);
+function defaultTo<D>(defaultValue: D): <T>(testValue: T) => D | NonNullable<T>;
+function defaultTo<F extends GenericFunctionType>(defaultValue: unknown): ReturnType<CurriedFunction<F>>;
+function defaultTo(defaultValue: unknown) {
+    return curry((fallback: unknown, value: unknown) => isNil(value) ? fallback : value)(defaultValue);
+}
 
+function defaultToNull<T>(testValue: T): NonNullable<T> | null;
+function defaultToNull<F extends GenericFunctionType>(testValue: unknown): ReturnType<F>;
+function defaultToNull(testValue: unknown) {
+    return defaultTo(null)(testValue);
+}
 
-/**
- * Function that returns a new function which if will be called with nil parameter will instead return null.
- *
- * @template FunctionType
- *
- * @returns {CurriedFunction<FunctionType>} curried function which takes one argument which will be returned if this argument is not nil and null if vice versa
- *
- */
-const defaultToNull = <FunctionType extends GenericFunctionType>(testValue: unknown) => defaultTo<FunctionType>(null)(testValue);
+type ChainStep = (...args: never[]) => unknown;
 
-/**
- * Function that accepts a list of functions (which will be chained) and return a new function which will execute those functions one by one passing the result of execution along the chain.
- *
- * @param {FunctionsListType} chainFunctions - list of functions which will be chained.
- *
- * @template LastFunctionReturnType
- * @template FunctionsListType
- *
- * @returns {(...args: unknown[]): Promise<Awaited<ReturnType<LastElementOfUnknownArgsFunctionsList<FunctionsListType>>>>} function which executes the chain of functions (args will be passed to the first function in the chain).
- *
- */
+/** Pass all arguments to the first function and each awaited result to the next. */
+function chain<Steps extends [ChainStep, ...ChainStep[]]>(
+    ...chainFunctions: Steps
+): (...args: Parameters<Steps[0]>) => Promise<Awaited<Steps extends [...unknown[], (...args: never[]) => infer R] ? R : never>>;
+// Preserve the explicit result and function-list type parameters.
 function chain<
-    LastFunctionReturnType = unknown,
-    FunctionsListType extends ListOfUnknownArgsFunctionsWithLastReturnType<LastFunctionReturnType> = ListOfUnknownArgsFunctionsWithLastReturnType<LastFunctionReturnType>>
-    (...chainFunctions: FunctionsListType) {
-    return async (...args: unknown[]): Promise<Awaited<ReturnType<LastElementOfUnknownArgsFunctionsList<FunctionsListType>>>> => {
-        if (chainFunctions.length === 1) {
-            return await chainFunctions[chainFunctions.length - 1](...args);
+    Result = unknown,
+    Steps extends ListOfUnknownArgsFunctionsWithLastReturnType<Result> = ListOfUnknownArgsFunctionsWithLastReturnType<Result>
+>(...chainFunctions: Steps): (...args: unknown[]) => Promise<Awaited<ReturnType<LastElementOfUnknownArgsFunctionsList<Steps>>>>;
+function chain<Result>(
+    ...functions: [...ChainStep[], (...args: never[]) => Result]
+): (...args: unknown[]) => Promise<Awaited<Result>>;
+function chain(...chainFunctions: unknown[]) {
+    return async (...args: unknown[]) => {
+        const first = chainFunctions[0];
+        if (!isFunction(first)) {
+            throw new TypeError('chainFunctions[0] is not a function');
         }
 
-        let res: unknown = await chainFunctions[0](...args);
-
-        for (let funcIdx = 1; funcIdx < chainFunctions.length - 1; funcIdx++) {
-            res = await chainFunctions[funcIdx](res);
+        let result: unknown = await first.apply(chainFunctions, args);
+        for (let index = 1; index < chainFunctions.length; index++) {
+            const next = chainFunctions[index];
+            if (!isFunction(next)) {
+                throw new TypeError(index === chainFunctions.length - 1
+                    ? 'chainFunctions[chainFunctions.length - 1] is not a function'
+                    : 'chainFunctions[funcIdx] is not a function');
+            }
+            result = await next.call(chainFunctions, result);
         }
-
-        return await chainFunctions[chainFunctions.length - 1](res);
+        return result;
     };
 }
 
-const lens = (getter, setter) => {
-    return ({
-        get: obj => getter(obj),
-        set: (val, obj) => setter(val, obj),
-    })
-};
+const lens = <O, V, R>(getter: (obj: O) => V, setter: (val: V, obj: O) => R) => ({
+    get: (obj: O) => getter(obj),
+    set: (val: V, obj: O) => setter(val, obj),
+});
 
-const lensPath = (path = []) => {
-    return ({
-        get: obj => extractPropValueByPath(obj, path),
-        set: (val, obj) => setPropValueByPath(path, val, obj),
-    })
-};
+const lensPath = (path: readonly PropertyKey[] = []) => lens(
+    (obj: unknown) => extractPropValueByPath(obj, path),
+    (val: unknown, obj: unknown) => setPropValueByPath(path, val, obj),
+);
 
-const view = (lens, obj) => {
-    return lens.get(obj);
-};
+const view = <O, V>(lens: { get: (obj: O) => V }, obj: O) => lens.get(obj);
 
-const set = (lens, val, obj) => {
-    return lens.set(val, obj);
-};
+const set = <O, V, R>(lens: { set: (val: V, obj: O) => R }, val: V, obj: O) => lens.set(val, obj);
 
-const oneTimeMemoizer = (functionToMemoize) => {
-    let cache = null;
+const oneTimeMemoizer = <Args extends unknown[], Result>(functionToMemoize: (...args: Args) => Result) => {
+    let cache: Result | null = null;
 
-    const functionWrapper = (...args) => {
+    const functionWrapper = (...args: Args) => {
         if (isNil(cache)) {
             return cache;
         } else {

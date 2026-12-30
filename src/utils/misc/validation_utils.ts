@@ -46,7 +46,7 @@ function createAndThrowValidationError<ZodSafeParseReturnTypeInput, ZodSafeParse
     zodSafeValue: SafeParseReturnType<ZodSafeParseReturnTypeInput, ZodSafeParseReturnTypeOutput>,
     inputName?: string,
     message: string = 'Validation error'
-): void {
+): never {
     throw createValidationError<ZodSafeParseReturnTypeInput, ZodSafeParseReturnTypeOutput>(zodSafeValue, inputName, message);
 }
 
@@ -62,7 +62,7 @@ function createCustomZodIssueAndThrowValidationError(
     path: string[],
     inputName?: string,
     message: string = 'Unknown error'
-): void {
+): never {
     throw createValidationErrorByZodIssue(createCustomZodIssue(path, message), inputName, message);
 }
 

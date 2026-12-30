@@ -18,7 +18,7 @@ function isInstagramAPIErrorResponse(response: unknown): response is InstagramAP
     return isObjectOfType<InstagramOAuthAPIErrorResponse>(response, { code: isNumber, error_type: isString, error_message: isString });
 }
 
-function throwInstagramOAuthAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): void {
+function throwInstagramOAuthAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): never {
     let message: string = '';
 
     if (isInstagramAPIErrorResponse(response)) {

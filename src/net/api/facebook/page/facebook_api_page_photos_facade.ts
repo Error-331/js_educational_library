@@ -65,11 +65,10 @@ class FacebookAPIPagePhotosFacade extends FacebookAPIServerAbstractFacade {
             }
         }
 
-        return;
     }
 
     public async publishUploadedPhotos(pageAccessToken: string, pageId: string, imagesPublishOptions: FacebookAPIPagePhotosPublishOptions): Promise<FacebookGraphAPIPagePhotosPublishResponse> {
-        const formData: GenericObject<string | boolean | object> = {
+        const formData: GenericObject<string | boolean | object | undefined> = {
             access_token: pageAccessToken,
             published: true,
             caption: imagesPublishOptions.caption,

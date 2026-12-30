@@ -32,7 +32,7 @@ function parseHTTPResponseData<DataType = unknown>(responseData: unknown): HTTPR
     return responseDataCopy;
 }
 
-function prepareHTTPResponseData<ResponseDataType = unknown>(data?: ResponseDataType, error?: PossibleError): HTTPResponseDataSchema<false, ResponseDataType> {
+function prepareHTTPResponseData<ResponseDataType = unknown>(data?: ResponseDataType | null, error?: PossibleError): HTTPResponseDataSchema<false, ResponseDataType> {
     const success = isNil(error);
     let errors: HTTPResponseSerializedErrors = [];
 

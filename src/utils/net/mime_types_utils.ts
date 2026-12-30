@@ -46,7 +46,7 @@ function findMIMETypeByFileExtensionAndMetaType(metaType: string, fileExtension:
     const mimeType = findMIMETypeByFileExtension(fileExtension);
 
     if (isArray(mimeType)) {
-        return mimeType[0];
+        return mimeType[0] ?? MIME_TYPE_BIN;
     } else if (isObject(mimeType)) {
         const mimeSubType = mimeType[metaType];
 
@@ -64,7 +64,7 @@ function findMIMETypeByFileExtensionNoneComposite(fileExtension: string): string
     const mimeType = findMIMETypeByFileExtension(fileExtension);
 
     if (isArray(mimeType)) {
-        return mimeType[0];
+        return mimeType[0] ?? MIME_TYPE_BIN;
     } else if (isObject(mimeType)) {
         throw new Error(`Cannot find none-composite MIME type by file extension - MIME type for file extension "${fileExtension}" is composite`);
     } else {

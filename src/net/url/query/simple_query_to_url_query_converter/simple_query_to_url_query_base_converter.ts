@@ -76,6 +76,10 @@ class SimpleQueryToURLQueryBaseConverter {
 
         for (const queryPart of queryParts) {
             const [type, field, valueType, operatorValue] = queryPart.split(':');
+            if (operatorValue === undefined || valueType === undefined) {
+                throw new TypeError('Cannot read properties of undefined (reading "split")');
+            }
+
             const [operator, rawValue] = operatorValue.split('=');
 
             const queryPartParsed: object = {

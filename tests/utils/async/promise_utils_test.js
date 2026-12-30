@@ -51,12 +51,12 @@ test('Async utilities tests...', async (t) => {
             });
 
             await t.test('Should resolve(return) to "number" specified by the user...', async () => {
-                const promiseResult = await promiseRetry(userFunc5ReturnUserNumber, null, null, 0, 5);
+                const promiseResult = await promiseRetry(userFunc5ReturnUserNumber, null, null, 0, undefined, 5);
                 assert.strictEqual(promiseResult, 5);
             });
 
             await t.test('Should resolve to "number" specified by the user...', async () => {
-                const promiseResult = await promiseRetry(userFunc6ResolveUserNumber, null, null, 0, 6);
+                const promiseResult = await promiseRetry(userFunc6ResolveUserNumber, null, null, 0, undefined, 6);
                 assert.strictEqual(promiseResult, 6);
             });
 
@@ -171,12 +171,12 @@ test('Async utilities tests...', async (t) => {
             });
 
             await t.test('Should resolve(return) to "number" specified by the user (timeout 0/1000)...', async () => {
-                const promiseResult = await promiseRetry(userFunc5ReturnUserNumber, null, 1000, 0, 5);
+                const promiseResult = await promiseRetry(userFunc5ReturnUserNumber, null, 1000, 0, undefined, 5);
                 assert.strictEqual(promiseResult, 5);
             });
 
             await t.test('Should resolve to "number" specified by the user (timeout 0/1000)...', async () => {
-                const promiseResult = await promiseRetry(userFunc6ResolveUserNumber, null, 1000, 0, 6);
+                const promiseResult = await promiseRetry(userFunc6ResolveUserNumber, null, 1000, 0, undefined, 6);
                 assert.strictEqual(promiseResult, 6);
             });
 
@@ -199,7 +199,7 @@ test('Async utilities tests...', async (t) => {
             });
 
             await t.test('Should resolve to "number" specified by the user (timeout 1000/1500)...', async () => {
-                const promiseResult = await promiseRetry(userFunc11ResolveUserNumberDelayed, null, 1500, 0, 6);
+                const promiseResult = await promiseRetry(userFunc11ResolveUserNumberDelayed, null, 1500, 0, undefined, 6);
                 assert.strictEqual(promiseResult, 6);
             });
 
@@ -216,7 +216,7 @@ test('Async utilities tests...', async (t) => {
             });
 
             await t.test('Should reject due to timeout (timeout 1000/500) - case 3...', async () => {
-                await assert.rejects(async () => promiseRetry(userFunc11ResolveUserNumberDelayed, null, 500, 0, 6));
+                await assert.rejects(async () => promiseRetry(userFunc11ResolveUserNumberDelayed, null, 500, 0, undefined, 6));
             });
 
             await t.test('Should reject due to timeout (timeout 1000/500) - case 4', async () => {

@@ -72,7 +72,7 @@ function isFunction(input: unknown): input is (...args: unknown[]) => unknown {
 function isClass(input: unknown): boolean {
     if (typeof input === 'function') {
         if (!isNullOrEmpty(input.prototype)) {
-            const descResult = Object.getOwnPropertyDescriptor(input, 'prototype').writable;
+            const descResult = Object.getOwnPropertyDescriptor(input, 'prototype')?.writable;
 
             if (isNullOrEmpty(descResult)) {
                 return false;

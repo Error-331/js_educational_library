@@ -13,13 +13,13 @@ type PromiseRetryDebugFunction = <ReturnValueType>(
     ...userFuncArgs: unknown[]
 ) => void;
 
-function promiseRetry<ResponseType>(
-    userFunc: (...userFuncArgs: unknown[]) => Promise<ResponseType>,
+function promiseRetry<ResponseType, Args extends unknown[] = unknown[]>(
+    userFunc: (...userFuncArgs: Args) => Promise<ResponseType>,
     retries = 0,
     timeout: number | null = null,
     delay: number | null = null,
     debugFunction: PromiseRetryDebugFunction | undefined,
-    ...userFuncArgs: unknown[]
+    ...userFuncArgs: Args
 ): Promise<ResponseType> {
     const debugFunctionCopy = typeof debugFunction === 'function' ? debugFunction : () => {};
     debugFunctionCopy('Promise retry - initialization...', retries, timeout, delay, undefined, undefined, ...userFuncArgs);
@@ -98,6 +98,7 @@ function promiseRetry<ResponseType>(
                 if (retries <= 1) {
                     debugFunctionCopy('Promise retry - no more retries...', retries, timeout, delay, error, undefined, ...userFuncArgs);
                     reject(error);
+                    return;
                 } else {
                     debugFunctionCopy('Promise retry - making another attempt...', retries, timeout, delay, undefined, undefined, ...userFuncArgs);
 
@@ -117,7 +118,7 @@ function promiseRetry<ResponseType>(
 }
 
 
-async function awaitLongRunningOperation<ResponseType>(
+/*async function awaitLongRunningOperation<ResponseType>(
     userFunc: (...userFuncArgs: unknown[]) => Promise<ResponseType>,
     userCheckFunc: (userFuncResult: ResponseType) => Promise<boolean>,
     ...userFuncArgs: unknown[]
@@ -135,7 +136,7 @@ async function awaitLongRunningOperation<ResponseType>(
 
         await asyncDelay(5000)
     } while(shouldContinueChecking)
-}
+}*/
 
 
 // exports

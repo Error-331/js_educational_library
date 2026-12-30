@@ -39,13 +39,13 @@ class FormDataTransformer {
     public appendFromObject(values: GenericObject): void {
         for (const key in values) {
             if (!isNil(values[key])) {
-                this._formData.append(key, values[key]);
+                this.append(key, values[key]);
             }
         }
     }
 
     public append(key: string, value: unknown): void {
-        this._formData.append(key, value);
+        this._formData.append(key, value instanceof Blob ? value : `${value}`);
     }
 
     public toObject(): GenericObject {

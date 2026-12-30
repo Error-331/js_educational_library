@@ -104,7 +104,7 @@ class FirebaseEmailPasswordJWTAuthenticationStrategy<UserData extends FirebaseEm
             const userDataRecord = await fbAdminAuth.createUser(userData);
             return pick<UserData, 'email' |  'uid'  | 'emailVerified' | 'photoURL'>(userDataRecord, ['uid', 'email', 'emailVerified', 'photoURL']);
         } catch (error: unknown) {
-            await this.transformAndThrowFirebaseAuthError(error);
+            return await this.transformAndThrowFirebaseAuthError(error);
         }
     }
 

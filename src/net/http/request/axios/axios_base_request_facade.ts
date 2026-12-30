@@ -3,7 +3,7 @@ import axios, { AxiosResponse, AxiosResponseHeaders, RawAxiosResponseHeaders } f
 
 // internal imports
 import { HTTPResponseSchema } from '../../../../declarations/net/http/response_declarations';
-import { HTTPRequestConfig, HTTPAxiosRequestConfig, HTTPAxiosRequestFacadePartial } from '../../../../declarations/net/http/request_declarations';
+import { HTTPRequestConfig, HTTPAxiosRequestFacadePartial } from '../../../../declarations/net/http/request_declarations';
 
 import { mapToObject } from '../../../../utils/primitives/object_utils';
 import { isNil } from '../../../../utils/misc/logic_utils';
@@ -20,7 +20,10 @@ function AxiosBaseRequestFacade<ResponseDataType, BaseClass extends HTTPAxiosReq
             };
         }
 
-        protected prepareAxiosConfig(customConfig?: HTTPRequestConfig): HTTPAxiosRequestConfig {
+        protected prepareAxiosConfig(customConfig?: HTTPRequestConfig) {
+            if (customConfig === undefined) {
+                throw new TypeError("Cannot read properties of undefined (reading 'headers')");
+            }
             return {
                 ...customConfig,
                 headers: customConfig.headers instanceof Headers ? mapToObject(customConfig.headers) : customConfig.headers,

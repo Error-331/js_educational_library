@@ -17,12 +17,20 @@ function isError(error: PossibleError): error is Error {
     return error instanceof Error;
 }
 
+function hasErrorName(error: unknown, name: CustomErrorName): boolean {
+    if (error === null) {
+        throw new TypeError("Cannot use 'in' operator to search for 'name' in null");
+    }
+
+    return typeof error === 'object' && 'name' in error && error.name === name;
+}
+
 function isHTTPError(error: unknown): error is HTTPError {
-    return (error instanceof HTTPError) || ((typeof error === 'object') && ('name' in error) && error?.name === CustomErrorName.HTTPError);
+    return (error instanceof HTTPError) || hasErrorName(error, CustomErrorName.HTTPError);
 }
 
 function isValidationError(error: unknown): error is ValidationError {
-    return (error instanceof ValidationError) || ((typeof error === 'object') && ('name' in error) && error?.name === CustomErrorName.ValidationError);
+    return (error instanceof ValidationError) || hasErrorName(error, CustomErrorName.ValidationError);
 }
 
 function isSerializableError(error: PossibleError): error is SerializableError {
@@ -89,7 +97,7 @@ function joinValidationErrorIssues(errors: DeserializedError[] | void[]): ZodIss
     }
 
     errors
-        .filter(error => isObject(error) && (error.name === CustomErrorName.ValidationError))
+        .filter((error): error is ValidationError => isObject(error) && (error.name === CustomErrorName.ValidationError))
         .forEach((error: ValidationError) => {
             issues = issues.concat(error.issues)
         })

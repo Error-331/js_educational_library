@@ -43,7 +43,7 @@ class GCPGenAIAdminRegistry {
 
     public static loadGCPGenAIAdminOptions(path?: string): GCPGenAIAdminRegisterOptions | undefined {
         if (!isNil(path)) {
-            return readJSONFileSync(path);
+            return readJSONFileSync<GCPGenAIAdminRegisterOptions>(path);
         }
 
         if (!isNil(process.env.JSEL_GCP_GENAI_ADMIN_OPTIONS_JSON)) {

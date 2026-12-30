@@ -17,7 +17,7 @@ function isGraphAPIErrorResponse(response: unknown): response is FacebookGraphAP
     return isObjectOfType<FacebookGraphAPIErrorData>(response.error, { message: isString });
 }
 
-function throwGraphAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): void {
+function throwGraphAPIHTTPError(prefix: string, postfix: string, response: unknown, statusCode: number): never {
     const message = isGraphAPIErrorResponse(response) ? `${prefix}${response.error.type} - ${response.error.message} (${response.error.code})` : `${prefix}${postfix}`;
     throw new HTTPError(message, statusCode, true);
 }

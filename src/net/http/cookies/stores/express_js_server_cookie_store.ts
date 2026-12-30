@@ -28,6 +28,10 @@ class ExpressJSServerCookieStore extends AbstractJWTCookieStore implements Cooki
     }
 
     public async clearByName(cookieName: string): Promise<void> {
+        if (this.response === null) {
+            throw new TypeError("Cannot read properties of null (reading 'clearCookie')");
+        }
+
         this.response.clearCookie(cookieName);
     }
 
@@ -51,7 +55,7 @@ class ExpressJSServerCookieStore extends AbstractJWTCookieStore implements Cooki
      */
 
     public async setByName(cookieName: string, cookieValue: string, setCookieOptions?: SetCookieOptions): Promise<void> {
-        let newSetCookieOptions: SetCookieOptions = cloneDeep(this.options.setCookieOptions);
+        let newSetCookieOptions: SetCookieOptions = cloneDeep(this.options.setCookieOptions ?? {});
 
         if (!isString(cookieName)) {
             throw new RangeError('Cannot set cookie by name - cookie name must be of type string');
@@ -68,6 +72,10 @@ class ExpressJSServerCookieStore extends AbstractJWTCookieStore implements Cooki
         // express JS accepts maxAge in milliseconds
         if (!isNil(newSetCookieOptions.maxAge) && isNumber(newSetCookieOptions.maxAge)) {
             newSetCookieOptions.maxAge *= 1000;
+        }
+
+        if (this.response === null) {
+            throw new TypeError("Cannot read properties of null (reading 'cookie')");
         }
 
         this.response.cookie(cookieName, cookieValue, newSetCookieOptions)

@@ -28,6 +28,7 @@ import {
     FACEBOOK_GRAPH_API_BASE_URL,
     FACEBOOK_GRAPH_API_COMMON_UPLOADS_PATH_PART
 } from '../../../../constants/net/api/facebook/facebook_common_constants';
+import { MIME_TYPE_BIN } from '../../../../constants/net/common/mime_types_constants';
 
 import FacebookAPIServerAbstractFacade from '../facebook_api_server_abstract_facade';
 import AxiosRequestFacade from '../../../http/request/axios/axios_server_request_facade';
@@ -125,14 +126,14 @@ class FacebookAPIAppResumableFileUploadFacade extends FacebookAPIServerAbstractF
     }
 
     protected prepareReadStreamFromFile(pathToFile: string, fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
-        const { readBufferSize = FACEBOOK_GRAPH_API_FILE_UPLOAD_DEFAULT_BUFFER_SIZE } = defaultTo({})(fileUploadOptions);
+        const { readBufferSize = FACEBOOK_GRAPH_API_FILE_UPLOAD_DEFAULT_BUFFER_SIZE } = defaultTo<FacebookGraphAPIAppUploadConfig>({})(fileUploadOptions);
         return createReadStream(pathToFile, { highWaterMark: readBufferSize });
     }
 
-    protected async startFileUploadStream(userAccessToken: string, uploadId: string, fsStream: Readable, fileSize: string | number): Promise<FacebookGraphAPIAppUploadFinishResponse | null> {
+    protected async startFileUploadStream(userAccessToken: string, uploadId: string, fsStream: Readable, fileSize: string | number): Promise<FacebookGraphAPIAppUploadFinishResponse> {
         let fileOffset = 0;
 
-        return new Promise<FacebookGraphAPIAppUploadFinishResponse | null>((resolve, reject) => {
+        return new Promise<FacebookGraphAPIAppUploadFinishResponse>((resolve, reject) => {
             let totalBufferSize = 0;
             let bufferArray: Buffer[] = [];
 
@@ -182,7 +183,7 @@ class FacebookAPIAppResumableFileUploadFacade extends FacebookAPIServerAbstractF
         });
     }
 
-    public async uploadFileByStream(userAccessToken: string, fileMIMEType: string, fileName: string, fileSize: string | number, readableStream: Readable, fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
+    public async uploadFileByStream(userAccessToken: string, fileMIMEType: string, fileName: string, fileSize: string | number, readableStream: Readable, _fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
         if (!isString(userAccessToken)) {
             throw new RangeError('Cannot upload file to Facebook - user access token must be of type string');
         }
@@ -218,7 +219,7 @@ class FacebookAPIAppResumableFileUploadFacade extends FacebookAPIServerAbstractF
             throw new RangeError('Cannot upload file to Facebook - cannot upload file which size is equal to zero');
         }
 
-        const fbUploadResponse = await this.initFileUpload(userAccessToken, fileName, isArray(fileMIMEType) ? fileMIMEType[0] : fileMIMEType, fileSize);
+        const fbUploadResponse = await this.initFileUpload(userAccessToken, fileName, isArray(fileMIMEType) ? fileMIMEType[0] ?? MIME_TYPE_BIN : fileMIMEType, fileSize);
         const readStream = this.prepareReadStreamFromFile(pathToFile, fileUploadOptions);
 
         return this.startFileUploadStream(userAccessToken, fbUploadResponse.id, readStream);

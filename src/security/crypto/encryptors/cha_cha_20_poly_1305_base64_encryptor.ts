@@ -131,7 +131,7 @@ class ChaCha20Poly1305Base64Encryptor extends AbstractEncryptor implements Simpl
         decipher.setAuthTag(tag);
 
         const decrypted = Buffer.concat([
-            decipher.update(ciphertext, 'utf8'),
+            decipher.update(ciphertext),
             decipher.final(),
         ]);
 

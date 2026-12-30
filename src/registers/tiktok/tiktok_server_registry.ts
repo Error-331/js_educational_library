@@ -43,7 +43,7 @@ class TikTokServerRegistry {
 
     public static loadTikTokServerOptions(path?: string): TikTokServerOptions | undefined {
         if (!isNil(path)) {
-            return readJSONFileSync(path);
+            return readJSONFileSync<TikTokServerOptions>(path);
         }
 
         if (!isNil(process.env.JSEL_TIKTOK_SERVER_OPTIONS_JSON)) {

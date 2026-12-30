@@ -1,8 +1,6 @@
 // external imports
 
 // internal imports
-import { GenericObject } from '../../../../declarations/collection_declarations';
-
 import {
     HTTPRequestMethod,
     HTTPRequestParams,
@@ -194,7 +192,7 @@ abstract class AbstractBaseRequestFacade<ResponseDataType> implements RequestFac
         this._params = params;
     }
 
-    set data(data: GenericObject | FormData | Buffer) {
+    set data(data: HTTPRequestData) {
         //validate
         this._data = data;
     }

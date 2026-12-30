@@ -47,7 +47,7 @@ abstract class AbstractJWTCookieStore extends AbstractCookieStore<JWTCookieStore
     }
 
     public async setJWTResponseCookie(jwtToken: string, setCookieOptions?: SetCookieOptions): Promise<void> {
-        let newSetCookieOptions: SetCookieOptions = cloneDeep(this.options.jwtSetCookieOptions);
+        let newSetCookieOptions: SetCookieOptions = cloneDeep(this.options.jwtSetCookieOptions ?? {});
 
         if (!isNil(setCookieOptions)) {
             newSetCookieOptions = this.mergeSetCookieOptions(newSetCookieOptions, setCookieOptions);

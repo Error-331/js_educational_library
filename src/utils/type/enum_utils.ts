@@ -19,7 +19,7 @@ function checkKeyToStringKeyEnumType<OriginalEnumType extends EnumLikeObjectType
     return true;
 }
 
-function convertEnumToKeyToStringKeyEnum<OriginalEnumType, NewEnumType extends EnumLikeObjectType>(originalEnum: OriginalEnumType): NewEnumType {
+function convertEnumToKeyToStringKeyEnum<OriginalEnumType extends object, NewEnumType extends EnumLikeObjectType>(originalEnum: OriginalEnumType): NewEnumType {
     const originalEnumKeys = Object.keys(originalEnum);
     const newEnum: EnumLikeObjectType = originalEnumKeys.reduce<EnumLikeObjectType>((acc: EnumLikeObjectType, key: string) => {
         acc[key] = key;

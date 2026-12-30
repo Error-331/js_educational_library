@@ -19,7 +19,7 @@ class BaseHTTPServerController {
         return cookieStoreFactory.determineVendorAndCreate(req, res, cookieOptions);
     }
 
-    static serveJSONData(req: CommonServerRequest, res: CommonServerResponse, data: object, status: number = 200): CommonServerReturn {
+    static serveJSONData(_req: CommonServerRequest, res: CommonServerResponse, data: object, status: number = 200): CommonServerReturn {
         if (isNil(res)) {
             return new Response(JSON.stringify(data), {
                 status,
@@ -33,7 +33,7 @@ class BaseHTTPServerController {
         }
     }
 
-    static serveHTMLData(req: CommonServerRequest, res: CommonServerResponse, data: string, status: number = 200): CommonServerReturn {
+    static serveHTMLData(_req: CommonServerRequest, res: CommonServerResponse, data: string, status: number = 200): CommonServerReturn {
         if (isNil(res)) {
             return new Response(data, {
                 status,
@@ -59,7 +59,11 @@ class BaseHTTPServerController {
         BaseHTTPServerController.serveError(req, res, 406, 'Not Acceptable');
     }
 
-    static serveEmptyData(req: CommonServerRequest, res: CommonServerResponse, code?: number): CommonServerReturn {
+    static serveEmptyData(_req: CommonServerRequest, res: CommonServerResponse, code?: number): CommonServerReturn {
+        if (res === null) {
+            throw new TypeError("Cannot read properties of null (reading 'status')");
+        }
+
         res.status(code).send();
         return;
     }

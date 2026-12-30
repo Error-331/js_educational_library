@@ -1,5 +1,5 @@
 // external imports
-import { TransformCallback, Transform } from 'node:stream';
+import { TransformCallback, Transform, TransformOptions } from 'node:stream';
 import { ChildProcessWithoutNullStreams, spawn } from 'node:child_process';
 
 import ffprobe from '@ffprobe-installer/ffprobe';
@@ -18,17 +18,21 @@ class FFProbeTransformStream extends Transform {
     protected ffprobeProcess: ChildProcessWithoutNullStreams;
     protected ffprobeOutput: string = '';
 
-    protected data: FFProbeOutputData;
+    protected data?: FFProbeOutputData;
     protected shouldWriteToFFProbe: boolean = true;
 
     protected nextChunk: Buffer | null = null;
     protected nextEncoding: BufferEncoding | null = null;
     protected nextCallback: TransformCallback | null = null;
 
-    protected onDataCallback: (data: FFProbeOutputData) => void;
+    protected onDataCallback?: (data: FFProbeOutputData) => void;
 
-    constructor(dataConfiguration?: FFProbeTransformStreamOptions, options?: unknown) {
+    constructor(dataConfiguration?: FFProbeTransformStreamOptions, options?: TransformOptions) {
         super(options);
+
+        if (dataConfiguration === undefined) {
+            throw new TypeError("Cannot read properties of undefined (reading 'onData')");
+        }
 
         if (isFunction(dataConfiguration.onData)) {
             this.onDataCallback = dataConfiguration.onData;
@@ -39,7 +43,7 @@ class FFProbeTransformStream extends Transform {
     }
 
     protected createFFProbeProcess(): void {
-       this.ffprobeProcess = spawn(ffprobe.path, [
+        this.ffprobeProcess = spawn(ffprobe.path, [
             '-v', 'quiet',
             '-print_format', 'json',
             '-show_format',
@@ -84,11 +88,12 @@ class FFProbeTransformStream extends Transform {
 
             if (code === 0) {
                 try {
-                    this.data = JSON.parse(this.ffprobeOutput);
+                    const data: FFProbeOutputData = JSON.parse(this.ffprobeOutput);
+                    this.data = data;
                     this.emit('ffprobeData', this.data);
 
                     if (isFunction(this.onDataCallback)) {
-                        this.onDataCallback(this.data);
+                        this.onDataCallback(data);
                     }
 
                     this.cleanup();

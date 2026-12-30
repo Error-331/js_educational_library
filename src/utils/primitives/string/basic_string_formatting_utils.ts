@@ -85,7 +85,7 @@ function removeLastSpecialSymbolStringFormatter(specialSymbols: string | string[
 
     const firstSymbol = strPart[strPart.length - 1];
 
-    if (specialSymbols.includes(firstSymbol)) {
+    if (firstSymbol !== undefined && specialSymbols.includes(firstSymbol)) {
         return removeLastLetterStringFormatter(strPart);
     }
 
@@ -125,7 +125,6 @@ async function stringByLineBreakFormatter(formatterFunction: StringFormatterFunc
 const trimStringFormatterFP = curry(trimStringFormatter);
 
 const removeLastLetterStringFormatterFP = curry(removeLastLetterStringFormatter);
-const removePrefixStringFormatterFP = curry(removePrefixStringFormatter);
 
 const addPrefixStringFormatterFP = curry(addPrefixStringFormatter);
 const addPostfixStringFormatterFP = curry(addPostfixStringFormatter);

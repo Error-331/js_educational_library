@@ -1,7 +1,7 @@
 // external imports
 
 // internal imports
-import { curry, defaultTo, defaultToNull, chain } from '../../../src/utils/misc/functional_utils';
+import { curry, defaultTo, defaultToNull, chain, lens, lensPath, view, set, oneTimeMemoizer } from '../../../src/utils/misc/functional_utils';
 import { isString } from '../../../src/utils/misc/logic_utils';
 
 // implementation
@@ -167,5 +167,41 @@ describe('Functional utilities tests...', () => {
                 expect(result).toBe('prefix_false');
             });
         });
+    });
+});
+
+describe('Functional utility compatibility tests...', () => {
+    it('Should infer the first argument and await result of a chain...', async () => {
+        const format = chain(
+            (a: number, b: number) => a + b,
+            async (sum: number) => String(sum),
+        );
+
+        const result: string = await format(1, 2);
+        expect(result).toBe('3');
+    });
+
+    it('Should passe multiple arguments to a single step...', async () => {
+        expect(await chain((a: number, b: number) => a + b)(2, 3)).toBe(5);
+    });
+
+    it('Should keep independent lens read and write result types...', () => {
+        const field = lens(
+            (obj: { id: number }) => obj.id,
+            (id, obj) => ({ ...obj, id }),
+        );
+        const obj = { id: 1 };
+        const id: number = view(field, obj);
+        const updated: { id: number } = set(field, id + 1, obj);
+        expect(updated).toEqual({ id: 2 });
+        expect(obj.id).toBe(1);
+        expect(set(lensPath(['id']), 3, obj)).toBe(true);
+        expect(obj.id).toBe(3);
+    });
+
+    it('Should preserves the initial null result of oneTimeMemoizer...', () => {
+        const callback = jest.fn((id: number) => id);
+        expect(oneTimeMemoizer(callback)(1)).toBeNull();
+        expect(callback).not.toHaveBeenCalled();
     });
 });

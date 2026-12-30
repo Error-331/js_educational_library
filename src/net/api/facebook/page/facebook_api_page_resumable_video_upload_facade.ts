@@ -18,10 +18,6 @@ import {
 } from '../../../../declarations/vendor/facebook/facebook_page_api_declarations';
 
 import {
-    HTTP_REQUEST_TIMEOUT,
-    HTTP_REQUEST_TIMEOUT_PADDING,
-    HTTP_REQUEST_TRY_ATTEMPT_MAX,
-
     HTTP_REQUEST_DATA_MAX_CHUNK_SIZE,
 } from '../../../../constants/net/http/request_constants';
 
@@ -131,7 +127,7 @@ class FacebookAPIPageResumableFileUploadFacade extends FacebookAPIServerAbstract
     }
 
     protected prepareReadStreamFromFile(pathToFile: string, fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
-        const { readBufferSize = FACEBOOK_GRAPH_API_FILE_UPLOAD_DEFAULT_BUFFER_SIZE } = defaultTo({})(fileUploadOptions);
+        const { readBufferSize = FACEBOOK_GRAPH_API_FILE_UPLOAD_DEFAULT_BUFFER_SIZE } = defaultTo<FacebookGraphAPIAppUploadConfig>({})(fileUploadOptions);
         return createReadStream(pathToFile, { highWaterMark: readBufferSize });
     }
 
@@ -189,7 +185,7 @@ class FacebookAPIPageResumableFileUploadFacade extends FacebookAPIServerAbstract
         });
     }
 
-    public async uploadFileByStream(userAccessToken: string, pageAccessToken: string, pageId: string, fileSize: string | number, readableStream: Readable, contentType: FacebookContentType, fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
+    public async uploadFileByStream(userAccessToken: string, pageAccessToken: string, pageId: string, fileSize: string | number, readableStream: Readable, contentType: FacebookContentType, _fileUploadOptions?: FacebookGraphAPIAppUploadConfig) {
         if (!isString(userAccessToken)) {
             throw new RangeError('Cannot upload file to Facebook - user access token must be of type string');
         }

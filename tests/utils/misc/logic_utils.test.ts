@@ -2,6 +2,7 @@
 
 // internal imports
 import {
+    isClass,
     isBoolean,
     isNumber,
     isString,
@@ -297,6 +298,17 @@ describe('Logic utilities tests...', () => {
             expect(isObject(testBigInt2)).toBe(false);
         });
     });
+
+    describe('isClass function tests...', () => {
+        it('Should handle a function with an inherited prototype but no own descriptor...', () => {
+            const fn = () => undefined;
+            Object.setPrototypeOf(fn, { prototype: {} });
+
+            expect(isClass(fn)).toBe(false);
+            expect(isClass(class Example {})).toBe(true);
+        });
+    });
 });
 
 // exports
+

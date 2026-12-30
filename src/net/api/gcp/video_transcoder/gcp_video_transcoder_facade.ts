@@ -39,7 +39,7 @@ import GoogleCloudTranscoderV1Types = protos.google.cloud.video.transcoder.v1;
 class GCPVideoTranscoderFacade {
     private static instance: GCPVideoTranscoderFacade;
 
-    private transcoderServiceClient: TranscoderServiceClient;
+    private transcoderServiceClient?: TranscoderServiceClient;
 
     public static getInstance(): GCPVideoTranscoderFacade {
         if (!GCPVideoTranscoderFacade.instance) {
@@ -56,11 +56,19 @@ class GCPVideoTranscoderFacade {
         }
     }
 
-    public async createJobFromPreset(config: GCPVideoTranscoderJobConfiguration) {
-        let videoStream: GoogleCloudTranscoderV1Types.ElementaryStream = {};
-        let audioStream: GoogleCloudTranscoderV1Types.ElementaryStream  = {};
+    private get client(): TranscoderServiceClient {
+        if (!this.transcoderServiceClient) {
+            throw new TypeError('Transcoder service client is not initialized');
+        }
 
-        let editAtom: GoogleCloudTranscoderV1Types.EditAtom = {};
+        return this.transcoderServiceClient;
+    }
+
+    public async createJobFromPreset(config: GCPVideoTranscoderJobConfiguration) {
+        let videoStream: GoogleCloudTranscoderV1Types.IElementaryStream;
+        let audioStream: GoogleCloudTranscoderV1Types.IElementaryStream;
+
+        let editAtom: typeof FACEBOOK_REEL_EDIT_ATOM_PRESET | typeof TIKTOK_REEL_EDIT_ATOM_PRESET;
 
         switch(config.presetName) {
             case GCPPresetName.FacebookReelHD:
@@ -104,7 +112,7 @@ class GCPVideoTranscoderFacade {
 
         const request = {
             // TODO: need to select a region properly (not hardcode)
-            parent: this.transcoderServiceClient.locationPath(FirebaseAdminRegistry.getInstance().projectId, 'us-central1'),
+            parent: this.client.locationPath(FirebaseAdminRegistry.getInstance().projectId, 'us-central1'),
             job: {
                 inputUri: config.storageSourceFileURL,
                 outputUri: config.storageDestFolderURL,
@@ -124,7 +132,7 @@ class GCPVideoTranscoderFacade {
             },
         };
 
-        const [response] = await this.transcoderServiceClient.createJob(request);
+        const [response] = await this.client.createJob(request);
         return response.name;
     }
 
@@ -138,12 +146,12 @@ class GCPVideoTranscoderFacade {
             name: jobName,
         };
 
-        const [response] = await this.transcoderServiceClient.getJob(request);
+        const [response] = await this.client.getJob(request);
         return response;
     }
 
     public async waitUntilJobSucceed(jobName: string): Promise<boolean> {
-        return promiseRetry<boolean>(async (jobName: string) => {
+        return promiseRetry<boolean, [string]>(async (jobName: string) => {
             const response = await this.checkJobStatus(jobName);
 
             if (response.state === GCPInstanceStatusEnum.SUCCEEDED) {

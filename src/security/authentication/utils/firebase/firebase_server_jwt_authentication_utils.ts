@@ -46,7 +46,7 @@ class FirebaseServerJWTAuthenticationUtils {
      *
      */
 
-    static async decodeAuthToken(authToken: string, tokenType: FirebaseAuthTokenType): Promise<DecodedIdToken> {
+    static async decodeAuthToken(authToken: string | undefined, tokenType: FirebaseAuthTokenType): Promise<DecodedIdToken> {
         if (isNil(authToken)) {
             throw new HTTPError('Cannot decode authentication token - token is not set', 400);
         }

@@ -29,7 +29,7 @@ class StripePricesFacade extends StripeServerAbstractFacade {
             lookup_keys: [lookUpKey],
         });
 
-        return pricesList.data.length > 0 ? pricesList.data[0] : null;
+        return pricesList.data[0] ?? null;
     }
 
     public async loadAllActivePrices(): Promise<Stripe.Price[]> {

@@ -13,8 +13,14 @@ function checkObjectKeys(objectLike: unknown, keysValidators: {[key: string]: (a
     for (const key in keysValidators) {
         const validator = keysValidators[key];
 
-        if (!(key in objectLike) && !validator(objectLike[key])) {
-            return false;
+        if (!(key in objectLike)) {
+            if (!validator) {
+                throw new TypeError('validator is not a function');
+            }
+
+            if (!validator(objectLike[key])) {
+                return false;
+            }
         }
     }
 
@@ -22,6 +28,10 @@ function checkObjectKeys(objectLike: unknown, keysValidators: {[key: string]: (a
 }
 
 function isIterableObject(iterableObjectLike: unknown): iterableObjectLike is GenericObject {
+    if (iterableObjectLike === null) {
+        throw new TypeError('Cannot convert undefined or null to object');
+    }
+
     if (typeof iterableObjectLike !== 'object') {
         return false;
     }
@@ -33,14 +43,16 @@ function isObjectOfType<ObjectType>(objectLike: unknown, keysValidators: {[key: 
     return checkObjectKeys(objectLike, keysValidators);
 }
 
-function cloneArrayDeep(arrayToClone) {
+function cloneArrayDeep<T extends readonly unknown[]>(arrayToClone: T): T;
+function cloneArrayDeep(arrayToClone: unknown): unknown[];
+function cloneArrayDeep(arrayToClone: unknown): unknown[] {
     if (isNil(arrayToClone)) {
         throw new Error('Cannot clone an array - array is not provided');
-    } else if (!isArray(arrayToClone)) {
+    } else if (!Array.isArray(arrayToClone)) {
         throw new Error('Cannot clone an array - provided entity is not a valid array');
     }
 
-    return arrayToClone.map(value => {
+    return arrayToClone.map((value: unknown) => {
         if (isObject(value)) {
             return cloneDeep(value);
         } else if (isArray(value)) {
@@ -59,7 +71,7 @@ function cloneDeep<ObjectType = object>(obj: ObjectType): ObjectType {
 
         if(isObject(objPropValue)) { // clone property that contains object
             newObj[objProp] = cloneDeep(objPropValue);
-        } else if (isArray(objPropValue)) { // clone property that contains array
+        } else if (Array.isArray(objPropValue)) { // clone property that contains array
             newObj[objProp] = cloneArrayDeep(objPropValue);
         }
     }
@@ -67,7 +79,11 @@ function cloneDeep<ObjectType = object>(obj: ObjectType): ObjectType {
     return newObj;
 }
 
-function extractPropValueByPath(obj, path = []) {
+function isIndexable(value: unknown): value is Record<PropertyKey, unknown> {
+    return isObject(value) || isArray(value);
+}
+
+function extractPropValueByPath(obj: unknown, path: readonly PropertyKey[] = []): unknown {
     if (isNil(obj)) {
         throw new Error('Cannot extract property value by path - object is not provided');
     }
@@ -76,10 +92,11 @@ function extractPropValueByPath(obj, path = []) {
         throw new Error('Cannot extract property value by path - path is empty');
     }
 
-    let prop = obj;
+    let prop: unknown = obj;
 
+    // Legacy reads use the enumerable indexes of the path, unlike writes.
     for (const key in path) {
-        if (isObject(prop) || isArray(prop)) {
+        if (isIndexable(prop)) {
             prop = prop[key];
         } else {
             return undefined;
@@ -89,7 +106,7 @@ function extractPropValueByPath(obj, path = []) {
     return prop;
 }
 
-function setPropValueByPath(path = [], propValue, obj) {
+function setPropValueByPath(path: readonly PropertyKey[] = [], propValue: unknown, obj: unknown): boolean {
     if (isNil(obj)) {
         throw new Error('Cannot set property value by path - object is not provided');
     }
@@ -104,12 +121,12 @@ function setPropValueByPath(path = [], propValue, obj) {
         throw new Error('Cannot set property value by path - path is empty');
     }
 
-    let prop = obj;
+    let prop: unknown = obj;
 
     for (let keyCnt = 0; keyCnt < path.length; keyCnt++) {
         const key = path[keyCnt];
 
-        if (isObject(prop) || isArray(prop)) {
+        if (key !== undefined && isIndexable(prop)) {
             if (keyCnt + 1 === pathLength) {
                 if (!isUndefined(prop[key])) {
                     prop[key] = propValue;
@@ -124,11 +141,19 @@ function setPropValueByPath(path = [], propValue, obj) {
             return false;
         }
     }
+
+    return false;
 }
 
-function objectPropertiesToNormalize(obj) {
+function objectPropertiesToNormalize<T extends object>(obj: T): T;
+function objectPropertiesToNormalize(obj: GenericObject) {
     for (const key in obj) {
-        const newKey = key[0].toLowerCase() + key.substr(1);
+        const first = key[0];
+        if (first === undefined) {
+            throw new TypeError('Cannot read properties of undefined (reading "toLowerCase")');
+        }
+
+        const newKey = first.toLowerCase() + key.substr(1);
 
         obj[newKey] = obj[key];
         delete obj[key];
@@ -159,6 +184,8 @@ function pick<SourceObjectType, KeysListType extends keyof SourceObjectType>(obj
             if (objectToPickFrom && Object.prototype.hasOwnProperty.call(objectToPickFrom, key)) {
                 return { [key]: objectToPickFrom[key] };
             }
+
+            return undefined;
         })
     );
 }

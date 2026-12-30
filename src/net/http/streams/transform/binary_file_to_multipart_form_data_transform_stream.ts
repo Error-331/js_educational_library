@@ -1,5 +1,5 @@
 // external imports
-import { TransformCallback, Transform } from 'node:stream';
+import { TransformCallback, Transform, TransformOptions } from 'node:stream';
 
 // internal imports
 import {
@@ -25,7 +25,7 @@ class BinaryFileToMultipartFormDataTransformStream extends Transform {
     protected firstChunkPushed: boolean = false;
     protected _boundary: string;
 
-    constructor(dataConfiguration: BinaryFileToMultipartFormDataTransformStreamOptions, options?: unknown) {
+    constructor(dataConfiguration: BinaryFileToMultipartFormDataTransformStreamOptions, options?: TransformOptions) {
         super(options);
 
         if (isNullOrEmpty(dataConfiguration.fileName)) {
@@ -41,7 +41,7 @@ class BinaryFileToMultipartFormDataTransformStream extends Transform {
             const fileMIMEType = findMIMETypeByFileExtension(fileExtension);
 
             if (isArray<string>(fileMIMEType)) {
-                this.fileMIMEType = fileMIMEType[0];
+                this.fileMIMEType = fileMIMEType[0] ?? MIME_TYPE_BIN;
             } else if (isObject(fileMIMEType)) {
                 this.fileMIMEType = fileMIMEType[META_MIME_TYPE_VIDEO] ?? MIME_TYPE_BIN;
             } else {
@@ -84,7 +84,7 @@ Content-Type: ${this.fileMIMEType}
         return this.push(Buffer.concat([myBuffer, chunk]));
     }
 
-    public _transform(chunk: Buffer, encoding: BufferEncoding, callback: TransformCallback): void {
+    public _transform(chunk: Buffer, _encoding: BufferEncoding, callback: TransformCallback): void {
         if (!this.firstChunkPushed) {
             this.firstChunkPushed = true;
             this.pushInitialFileChunk(chunk);
@@ -97,7 +97,7 @@ Content-Type: ${this.fileMIMEType}
 
     _flush(callback: TransformCallback) {
         for (const key in this.data) {
-            this.pushDataChunk(key, this.data[key]);
+            this.pushDataChunk(key, String(this.data[key]));
         }
 
         this.pushEndBoundary()
